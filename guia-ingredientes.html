@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Interactiva de Ingredientes Cosméticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F7F1E4;
+    --card:#FFFCF5;
+    --sage:#8B9A78;
+    --sage-dark:#5C6B4A;
+    --terracota:#C1693F;
+    --terracota-dark:#8C4426;
+    --ink:#3A2E23;
+    --ink-soft:#6B5D4F;
+    --line:#E4DAC4;
+    --tab-natural:#8B9A78;
+    --tab-sintetico:#9A8FBF;
+    --tab-activo:#C1693F;
+    --tab-humectante:#5B93A6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--terracota-dark);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:32px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .sub{color:var(--ink-soft);font-size:15px;max-width:560px;line-height:1.5;margin:0;}
+
+  .controls{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    margin:26px 0 22px;
+  }
+  .search-row{position:relative;}
+  .search-row input{
+    width:100%;
+    padding:13px 16px 13px 42px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--card);
+    font-family:'Work Sans',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+  }
+  .search-row input:focus{outline:2px solid var(--sage);outline-offset:1px;}
+  .search-row svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-size:13px;
+    font-weight:500;
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--sage);}
+  .chip.active{
+    background:var(--sage);
+    border-color:var(--sage);
+    color:#fff;
+  }
+  .count{font-size:13px;color:var(--ink-soft);margin:0 0 14px;}
+  .count b{color:var(--ink);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+    gap:14px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:2px 12px 12px 2px;
+    border-left:4px solid var(--sage);
+    padding:16px 16px 14px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(58,46,35,.08);}
+  .card .tag{
+    display:inline-block;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-weight:600;
+    color:var(--sage-dark);
+    margin-bottom:8px;
+  }
+  .card h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:18px;
+    margin:0 0 4px;
+    color:var(--ink);
+  }
+  .card .inci{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-style:italic;
+    margin:0 0 10px;
+  }
+  .card .funcion{
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.4;
+    margin:0;
+  }
+  .badge-row{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:28px;height:28px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    font-weight:600;
+    color:var(--terracota-dark);
+    background:var(--cream);
+  }
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(58,46,35,.42);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    z-index:50;
+    overflow-y:auto;
+  }
+  .overlay.open{display:flex;}
+  .sheet{
+    background:var(--card);
+    max-width:640px;
+    width:100%;
+    border-radius:14px;
+    padding:30px 32px 32px;
+    position:relative;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .sheet .close{
+    position:absolute;top:18px;right:18px;
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--cream);
+    cursor:pointer;
+    font-size:16px;
+    color:var(--ink-soft);
+  }
+  .sheet .eyebrow{margin-bottom:6px;}
+  .sheet h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:26px;
+    margin:0 0 4px;
+  }
+  .sheet .inci{font-style:italic;color:var(--ink-soft);font-size:14px;margin:0 0 20px;}
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .stat{
+    background:var(--cream);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+  .stat .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:3px;}
+  .stat .val{font-size:14px;font-weight:500;color:var(--ink);}
+  .section{margin-bottom:18px;}
+  .section h4{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--sage-dark);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  .section p, .section ul{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink);
+  }
+  .section ul{padding-left:18px;}
+  .section ul li{margin-bottom:3px;}
+  .precaucion{
+    background:#FBF0E9;
+    border-left:3px solid var(--terracota);
+    padding:10px 14px;
+    border-radius:0 8px 8px 0;
+    font-size:13.5px;
+    color:var(--terracota-dark);
+    line-height:1.5;
+  }
+  .pill-set{display:flex;flex-wrap:wrap;gap:6px;}
+  .pill{
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:var(--sage);
+    color:#fff;
+    font-weight:500;
+  }
+  @media (max-width:600px){
+    .stat-row{grid-template-columns:1fr;}
+    .sheet{padding:24px 20px 26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Guía de estudio · Formulación cosmética</div>
+    <h1>Fichero de Ingredientes Cosméticos</h1>
+    <p class="sub">Busca un ingrediente por nombre, INCI o función. Cada ficha reúne origen, beneficios, tipo de piel indicado y precauciones de uso.</p>
+  </header>
+
+  <div class="controls">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5D4F" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search" type="text" placeholder="Ej: ácido hialurónico, niacinamida, comedogénico...">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">No se encontraron ingredientes con esos criterios. Prueba otra búsqueda o filtro.</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const DATA = [
+{n:"Ácido hialurónico",inci:"Sodium Hyaluronate",cat:"Humectante",origen:"Biotecnológico",func:"Retiene agua en la piel formando una película humectante; puede sostener hasta 1000 veces su peso en agua.",benef:["Hidratación profunda e inmediata","Efecto rellenante temporal de líneas finas","Mejora elasticidad y luminosidad"],piel:["Seca","Deshidratada","Todo tipo"],conc:"0.1% – 2%",comedo:0,precau:"El peso molecular alto solo hidrata superficialmente; combinarlo con moléculas de bajo peso mejora la penetración. Sin contraindicaciones relevantes."},
+{n:"Niacinamida",inci:"Niacinamide (Vitamina B3)",cat:"Activo antiedad",origen:"Sintético / derivado vitamínico",func:"Regula la producción de sebo, fortalece la barrera cutánea y unifica el tono al inhibir la transferencia de melanina.",benef:["Reduce poros dilatados","Unifica tono y manchas","Refuerza barrera cutánea","Antiinflamatorio leve"],piel:["Grasa","Mixta","Con manchas","Sensible (baja concentración)"],conc:"2% – 10%",comedo:0,precau:"En concentraciones altas (+10%) puede causar enrojecimiento transitorio. Evitar mezclar directamente con vitamina C pura en el mismo paso si la piel es reactiva."},
+{n:"Ácido salicílico",inci:"Salicylic Acid (BHA)",cat:"Exfoliante / Ácido",origen:"Derivado de la corteza de sauce",func:"Exfoliante liposoluble que penetra el poro y disuelve el exceso de sebo y células muertas desde el interior.",benef:["Destapa poros","Reduce brotes de acné","Efecto antiinflamatorio","Alisa textura"],piel:["Grasa","Acneica","Con poros dilatados"],conc:"0.5% – 2%",comedo:0,precau:"No usar durante el embarazo en concentraciones altas. Puede resecar; introducir gradualmente y usar protector solar."},
+{n:"Ácido glicólico",inci:"Glycolic Acid (AHA)",cat:"Exfoliante / Ácido",origen:"Derivado de la caña de azúcar",func:"AHA de molécula pequeña que exfolia la superficie disolviendo la unión entre células muertas.",benef:["Renueva textura","Aclara manchas superficiales","Estimula colágeno a largo plazo"],piel:["Normal","Mixta","Con signos de foto-envejecimiento"],conc:"5% – 10% (uso doméstico)",comedo:0,precau:"Fotosensibilizante: uso nocturno y protector solar diario obligatorio. Evitar en piel muy sensible o con dermatitis activa."},
+{n:"Retinol",inci:"Retinol (Vitamina A)",cat:"Activo antiedad",origen:"Derivado vitamínico",func:"Acelera la renovación celular y estimula la síntesis de colágeno al unirse a receptores específicos en la piel.",benef:["Reduce arrugas y líneas finas","Mejora textura y firmeza","Unifica tono"],piel:["Normal","Mixta","Madura"],conc:"0.01% – 1%",comedo:0,precau:"Contraindicado en embarazo y lactancia. Fotosensibilizante, uso nocturno. Introducir gradualmente para evitar irritación ('purga retinoide')."},
+{n:"Vitamina C (Ácido ascórbico)",inci:"Ascorbic Acid",cat:"Antioxidante",origen:"Sintético / derivado de frutas cítricas",func:"Neutraliza radicales libres y participa en la síntesis de colágeno, además de inhibir la producción de melanina.",benef:["Ilumina el tono","Antioxidante potente","Estimula colágeno","Reduce manchas"],piel:["Opaca","Con manchas","Normal a mixta"],conc:"10% – 20%",comedo:0,precau:"Inestable a la luz y el aire; requiere envases opacos. Puede irritar piel sensible en concentraciones altas."},
+{n:"Vitamina E (Tocoferol)",inci:"Tocopherol",cat:"Antioxidante",origen:"Natural (aceites vegetales) o sintético",func:"Antioxidante liposoluble que protege los lípidos de la membrana celular del daño oxidativo.",benef:["Protege de radicales libres","Suaviza y nutre","Potencia efecto de la vitamina C"],piel:["Seca","Madura","Todo tipo"],conc:"0.5% – 1%",comedo:2,precau:"Puede ser comedogénico en pieles muy grasas si se usa en concentración alta y forma oclusiva."},
+{n:"Centella asiática",inci:"Centella Asiatica Extract",cat:"Calmante",origen:"Extracto vegetal",func:"Contiene madecassósido y ácido asiático, compuestos que calman la inflamación y aceleran la cicatrización.",benef:["Calma rojeces e irritación","Repara barrera cutánea","Cicatrizante"],piel:["Sensible","Reactiva","Con acné inflamado"],conc:"0.5% – 5%",comedo:0,precau:"Muy bien tolerada; rara vez causa reacciones. Ideal como primer paso en rutinas de piel sensibilizada."},
+{n:"Manteca de karité",inci:"Butyrospermum Parkii Butter",cat:"Emoliente",origen:"Natural (nuez del árbol de karité)",func:"Rica en ácidos grasos y vitaminas A y E; forma una capa oclusiva que sella la hidratación.",benef:["Nutrición intensa","Repara piel muy seca","Suaviza y protege del frío"],piel:["Muy seca","Madura","Agrietada"],conc:"3% – 30%",comedo:2,precau:"Puede resultar pesada u obstructiva en piel grasa o con tendencia acneica."},
+{n:"Aceite de jojoba",inci:"Simmondsia Chinensis Seed Oil",cat:"Aceite vegetal",origen:"Natural (semilla de jojoba)",func:"Cera líquida cuya estructura es similar al sebo humano, por lo que se absorbe con facilidad sin obstruir.",benef:["Equilibra la producción de sebo","Hidrata sin sensación grasa","Apto para piel grasa"],piel:["Grasa","Mixta","Todo tipo"],conc:"Puro o hasta 100% en sérums oleosos",comedo:0,precau:"Muy bien tolerado; poco riesgo de reacciones alérgicas."},
+{n:"Aceite de rosa mosqueta",inci:"Rosa Canina Fruit Oil",cat:"Aceite vegetal",origen:"Natural (fruto del rosal silvestre)",func:"Rico en ácidos grasos esenciales y vitamina A natural que favorecen la regeneración tisular.",benef:["Regenera cicatrices y estrías","Unifica el tono","Nutre piel deshidratada"],piel:["Seca","Con cicatrices","Madura"],conc:"Puro o 5-30% en fórmulas",comedo:2,precau:"Se oxida con facilidad; conservar en frasco oscuro y refrigerado tras abrir."},
+{n:"Manzanilla",inci:"Chamomilla Recutita Extract",cat:"Calmante",origen:"Extracto vegetal",func:"El bisabolol y la apigenina presentes en la flor tienen acción antiinflamatoria y calmante.",benef:["Calma irritación y picor","Reduce enrojecimiento","Suave acción antioxidante"],piel:["Sensible","Reactiva","Infantil"],conc:"1% – 5%",comedo:0,precau:"Riesgo bajo de alergia en personas sensibles a plantas de la familia Asteraceae."},
+{n:"Aloe vera",inci:"Aloe Barbadensis Leaf Juice",cat:"Calmante",origen:"Extracto vegetal",func:"Gel rico en polisacáridos que hidrata, calma y favorece la cicatrización de la piel.",benef:["Hidrata en textura ligera","Calma quemaduras solares","Cicatrizante suave"],piel:["Todo tipo","Sensible","Post-sol"],conc:"10% – 100%",comedo:0,precau:"Muy bien tolerado. Verificar que la fórmula no contenga alcohol en alta proporción, que podría resecar."},
+{n:"Té verde",inci:"Camellia Sinensis Leaf Extract",cat:"Antioxidante",origen:"Extracto vegetal",func:"Las catequinas (EGCG) actúan como potentes antioxidantes y tienen efecto antiinflamatorio y seborregulador.",benef:["Protege del daño ambiental","Regula el sebo","Calma la piel grasa reactiva"],piel:["Grasa","Con rojeces","Todo tipo"],conc:"1% – 5%",comedo:0,precau:"Sin contraindicaciones relevantes en uso tópico."},
+{n:"Ácido láctico",inci:"Lactic Acid (AHA)",cat:"Exfoliante / Ácido",origen:"Derivado de la leche o fermentación vegetal",func:"AHA de molécula más grande que el glicólico; exfolia con menor penetración e irritación.",benef:["Exfolia suavemente","Hidrata (es humectante natural)","Ilumina el tono"],piel:["Sensible","Seca","Iniciación en ácidos"],conc:"5% – 10%",comedo:0,precau:"Fotosensibilizante; usar protector solar. Más suave que el glicólico, buena puerta de entrada a los ácidos."},
+{n:"Ceramidas",inci:"Ceramide NP / EOP / AP",cat:"Emoliente",origen:"Biotecnológico (idénticas a las de la piel)",func:"Lípidos que forman parte de la 'argamasa' intercelular de la barrera cutánea, reduciendo la pérdida de agua.",benef:["Repara la barrera cutánea","Reduce sensibilidad y sequedad","Protege de agresiones externas"],piel:["Seca","Sensible","Dañada por sobre-exfoliación"],conc:"0.5% – 5%",comedo:1,precau:"Ingrediente muy seguro; se recomienda combinarlo con colesterol y ácidos grasos en proporción equilibrada para mayor eficacia."},
+{n:"Manteca de cacao",inci:"Theobroma Cacao Seed Butter",cat:"Emoliente",origen:"Natural (semilla de cacao)",func:"Manteca rica en ácidos grasos que forma una película protectora y nutritiva sobre la piel.",benef:["Nutre en profundidad","Mejora elasticidad","Aroma natural agradable"],piel:["Seca","Muy seca","Madura"],conc:"3% – 20%",comedo:4,precau:"Alto potencial comedogénico: evitar en piel grasa o acneica, especialmente en rostro."},
+{n:"Ácido azelaico",inci:"Azelaic Acid",cat:"Activo antiedad",origen:"Derivado de cereales (natural o sintético)",func:"Reduce la proliferación de bacterias causantes de acné e inhibe la producción excesiva de melanina.",benef:["Reduce acné e inflamación","Aclara manchas post-acné","Antioxidante leve"],piel:["Acneica","Con rosácea","Con manchas"],conc:"10% – 20%",comedo:0,precau:"Puede causar hormigueo leve al aplicar; generalmente bien tolerado incluso en piel sensible o con rosácea."},
+{n:"Colágeno hidrolizado",inci:"Hydrolyzed Collagen",cat:"Humectante",origen:"Animal o marino (hidrolizado)",func:"Fragmentos de colágeno de bajo peso molecular que actúan como humectantes en la superficie de la piel.",benef:["Hidrata la capa superficial","Mejora sensación de suavidad","Efecto tensor temporal"],piel:["Seca","Madura","Todo tipo"],conc:"1% – 5%",comedo:0,precau:"No penetra para 'reponer' colágeno propio pese al nombre comercial; su efecto es humectante, no regenerador profundo."},
+{n:"Manteca de mango",inci:"Mangifera Indica Seed Butter",cat:"Emoliente",origen:"Natural (semilla de mango)",func:"Manteca ligera rica en ácidos grasos que nutre sin dejar sensación pesada.",benef:["Nutre sin obstruir tanto como otras mantecas","Suaviza piel áspera","Aporta elasticidad"],piel:["Seca","Normal","Mixta"],conc:"3% – 15%",comedo:2,precau:"Comedogenicidad moderada; usar con moderación en zonas con tendencia a brotes."},
+{n:"Bakuchiol",inci:"Bakuchiol",cat:"Activo antiedad",origen:"Extracto vegetal (semillas de Psoralea corylifolia)",func:"Alternativa vegetal al retinol que estimula renovación celular activando vías similares sin ser un retinoide.",benef:["Efecto antiedad similar al retinol","Apto para uso diurno","Menor irritación"],piel:["Sensible","Embarazo (con supervisión)","Todo tipo"],conc:"0.5% – 2%",comedo:0,precau:"Mejor tolerado que el retinol, aunque en formulaciones nuevas conviene patch test previo."},
+{n:"Extracto de regaliz",inci:"Glycyrrhiza Glabra Root Extract",cat:"Calmante",origen:"Extracto vegetal",func:"La glabridina inhibe la producción de melanina y tiene acción antiinflamatoria.",benef:["Aclara manchas","Calma rojeces","Antioxidante"],piel:["Con manchas","Sensible","Todo tipo"],conc:"0.5% – 2%",comedo:0,precau:"Ingrediente seguro; efecto aclarante gradual, no inmediato."},
+{n:"Ácido kójico",inci:"Kojic Acid",cat:"Activo antiedad",origen:"Derivado de la fermentación de hongos/arroz",func:"Inhibe la enzima tirosinasa, clave en la producción de melanina, aclarando manchas.",benef:["Reduce hiperpigmentación","Unifica el tono"],piel:["Con manchas","Melasma","Normal a mixta"],conc:"1% – 4%",comedo:0,precau:"Puede ser sensibilizante en algunas personas; usar con protector solar estricto por fotosensibilidad indirecta."},
+{n:"Escualano",inci:"Squalane",cat:"Emoliente",origen:"Vegetal (oliva, caña de azúcar) o animal",func:"Lípido idéntico al sebo humano que suaviza e hidrata sin dejar sensación grasa.",benef:["Hidrata en textura ligera","Repara barrera cutánea","Apto para pieles grasas"],piel:["Todo tipo","Grasa","Sensible"],conc:"Puro o 1-10% en fórmulas",comedo:0,precau:"Preferir escualano de origen vegetal por sostenibilidad; muy bien tolerado en general."},
+{n:"Extracto de avena",inci:"Avena Sativa Kernel Extract",cat:"Calmante",origen:"Extracto vegetal",func:"Los betaglucanos forman una película protectora que calma e hidrata la piel irritada.",benef:["Calma picor y sequedad","Refuerza barrera cutánea","Apto para dermatitis"],piel:["Sensible","Con dermatitis","Infantil"],conc:"0.5% – 5%",comedo:0,precau:"Muy seguro; en raros casos puede generar alergia en personas con sensibilidad a avenina."},
+{n:"Peróxido de benzoilo",inci:"Benzoyl Peroxide",cat:"Activo antiedad",origen:"Sintético",func:"Libera oxígeno dentro del poro, eliminando bacterias causantes del acné (C. acnes).",benef:["Reduce brotes activos de acné","Acción antibacteriana rápida"],piel:["Acneica","Grasa"],conc:"2.5% – 5%",comedo:0,precau:"Puede resecar e irritar; decolora textiles. Introducir gradualmente y siempre con protector solar."},
+{n:"Manteca de shea (illipe)",inci:"Shorea Stenoptera Seed Butter",cat:"Emoliente",origen:"Natural",func:"Manteca firme que aporta una barrera oclusiva rica en ácidos grasos saturados.",benef:["Nutrición intensa en climas fríos","Textura sedosa al fundirse con el calor corporal"],piel:["Muy seca","Madura"],conc:"5% – 20%",comedo:3,precau:"Comedogenicidad moderada-alta; evitar en rostro de piel grasa."},
+{n:"Extracto de caléndula",inci:"Calendula Officinalis Flower Extract",cat:"Calmante",origen:"Extracto vegetal",func:"Flavonoides con acción antiinflamatoria y cicatrizante suave sobre la piel dañada.",benef:["Calma irritaciones","Favorece cicatrización","Suaviza piel sensibilizada"],piel:["Sensible","Con heridas leves","Infantil"],conc:"1% – 5%",comedo:0,precau:"Riesgo bajo de alergia en personas sensibles a la familia Asteraceae."},
+{n:"Ácido ferúlico",inci:"Ferulic Acid",cat:"Antioxidante",origen:"Extracto vegetal (salvado de arroz, trigo)",func:"Antioxidante que estabiliza y potencia la acción de la vitamina C y E cuando se combinan.",benef:["Potencia otros antioxidantes","Protege del daño solar acumulado"],piel:["Todo tipo","Con foto-envejecimiento"],conc:"0.5% – 1%",comedo:0,precau:"Generalmente usado en combinación, no de forma aislada; muy bien tolerado."},
+{n:"Manteca de coco",inci:"Cocos Nucifera Oil",cat:"Emoliente",origen:"Natural (pulpa de coco)",func:"Rica en ácido láurico, forma una capa oclusiva intensa sobre la piel.",benef:["Nutre profundamente piel muy seca","Aroma agradable natural"],piel:["Muy seca","Corporal"],comedo:4,conc:"5% – 100% (corporal)",precau:"Altamente comedogénico: evitar en rostro con tendencia grasa o acné; mejor uso corporal o capilar."},
+{n:"Alfa arbutina",inci:"Alpha-Arbutin",cat:"Activo antiedad",origen:"Sintético (derivado de la hidroquinona natural)",func:"Inhibe la tirosinasa de forma más estable y menos irritante que la hidroquinona.",benef:["Aclara manchas e hiperpigmentación","Unifica el tono gradualmente"],piel:["Con manchas","Melasma","Sensible"],conc:"1% – 2%",comedo:0,precau:"Efecto gradual (8-12 semanas); usar siempre junto a protector solar por su acción despigmentante."},
+{n:"Panthenol (Pro-vitamina B5)",inci:"Panthenol",cat:"Humectante",origen:"Sintético / derivado vitamínico",func:"Se convierte en ácido pantoténico en la piel, atrayendo agua y calmando la irritación.",benef:["Hidrata y calma","Acelera la cicatrización","Suaviza"],piel:["Sensible","Seca","Post-procedimiento"],conc:"1% – 5%",comedo:0,precau:"Ingrediente muy seguro y de uso extendido; prácticamente sin contraindicaciones."},
+{n:"Extracto de cúrcuma",inci:"Curcuma Longa Root Extract",cat:"Antioxidante",origen:"Extracto vegetal",func:"La curcumina aporta una potente acción antiinflamatoria y antioxidante, además de efecto iluminador.",benef:["Ilumina el tono","Calma inflamación","Antioxidante"],piel:["Opaca","Con rojeces","Mixta"],conc:"0.5% – 3%",comedo:0,precau:"Puede dejar un tinte amarillento temporal en formulaciones muy concentradas; enjuagar bien."},
+{n:"Glicerina vegetal",inci:"Glycerin",cat:"Humectante",origen:"Vegetal (aceites) o sintético",func:"Humectante clásico que atrae y retiene agua en el estrato córneo.",benef:["Hidratación básica y efectiva","Compatible con casi todas las formulaciones","Económico y estable"],piel:["Todo tipo"],conc:"2% – 10%",comedo:0,precau:"En muy alta concentración y clima seco puede tener efecto inverso (atrae humedad ambiental hacia sí en vez de a la piel)."},
+{n:"Aceite esencial de lavanda",inci:"Lavandula Angustifolia Oil",cat:"Aceite esencial",origen:"Natural (destilación de la flor)",func:"Compuestos como el linalol aportan propiedades calmantes y ligeramente antisépticas.",benef:["Aroma relajante","Acción calmante leve en piel","Propiedades antisépticas suaves"],piel:["Sensible (muy diluido)","Todo tipo"],conc:"0.5% – 1% (muy diluido)",comedo:0,precau:"Los aceites esenciales son alergenos potenciales; nunca aplicar puros sobre la piel, diluir siempre en un aceite portador."},
+{n:"Aceite esencial de árbol de té",inci:"Melaleuca Alternifolia Oil",cat:"Aceite esencial",origen:"Natural (destilación de hojas)",func:"El terpinen-4-ol le confiere una fuerte acción antibacteriana y antifúngica.",benef:["Combate bacterias del acné","Acción antiséptica local"],piel:["Grasa","Acneica (muy diluido)"],conc:"0.5% – 1% diluido",comedo:0,precau:"Nunca usar puro: puede causar quemaduras químicas y dermatitis de contacto. Diluir siempre y hacer prueba de parche."},
+{n:"Extracto de raíz de ginseng",inci:"Panax Ginseng Root Extract",cat:"Antioxidante",origen:"Extracto vegetal",func:"Los ginsenósidos estimulan la microcirculación y aportan acción antioxidante.",benef:["Revitaliza piel cansada","Antioxidante","Mejora luminosidad"],piel:["Madura","Opaca","Cansada"],conc:"1% – 5%",comedo:0,precau:"Sin contraindicaciones relevantes de uso tópico."},
+{n:"Ácido tranexámico",inci:"Tranexamic Acid",cat:"Activo antiedad",origen:"Sintético",func:"Interrumpe la comunicación entre queratinocitos y melanocitos, reduciendo la producción de melanina.",benef:["Trata melasma","Reduce manchas persistentes","Unifica tono"],piel:["Con melasma","Manchas hormonales"],conc:"2% – 5%",comedo:0,precau:"Ingrediente relativamente nuevo en cosmética tópica; bien tolerado pero conviene supervisión en tratamientos de melasma."},
+{n:"Manteca de aguacate",inci:"Persea Gratissima Oil",cat:"Aceite vegetal",origen:"Natural (pulpa de aguacate)",func:"Rico en ácido oleico y vitaminas A, D y E que nutren e hidratan en profundidad.",benef:["Nutre piel muy seca","Suaviza y repara","Aporta antioxidantes"],piel:["Seca","Madura","Dañada"],conc:"3% – 30%",comedo:3,precau:"Comedogenicidad moderada; usar con precaución en piel grasa o con tendencia a brotes."},
+{n:"Fenoxietanol",inci:"Phenoxyethanol",cat:"Conservante",origen:"Sintético",func:"Conservante de amplio espectro que previene el crecimiento de bacterias y hongos en la fórmula.",benef:["Preserva la estabilidad microbiológica del producto","Amplio margen de seguridad a bajas dosis"],piel:["Todo tipo"],conc:"0.5% – 1%",comedo:0,precau:"Seguro en concentraciones reguladas (máx. 1%); en dosis mayores puede irritar. Presente en la mayoría de cosméticos acuosos."},
+{n:"Extracto de hamamelis",inci:"Hamamelis Virginiana Extract",cat:"Calmante",origen:"Extracto vegetal",func:"Los taninos aportan acción astringente y antiinflamatoria leve, útil para poros y rojeces.",benef:["Astringente suave","Reduce brillo y poros","Calma irritación leve"],piel:["Grasa","Mixta","Con poros dilatados"],conc:"1% – 10%",comedo:0,precau:"Las versiones con alcohol pueden resecar; preferir fórmulas sin alcohol para piel sensible."}
+];
+
+const CATS = [...new Set(DATA.map(d=>d.cat))];
+let activeCat = null;
+let query = "";
+
+const chipsEl = document.getElementById('chips');
+CATS.forEach(cat=>{
+  const c = document.createElement('div');
+  c.className='chip';
+  c.textContent=cat;
+  c.onclick=()=>{
+    activeCat = activeCat===cat ? null : cat;
+    render();
+  };
+  chipsEl.appendChild(c);
+});
+
+function updateChipStyles(){
+  [...chipsEl.children].forEach(c=>{
+    c.classList.toggle('active', c.textContent===activeCat);
+  });
+}
+
+function matches(item){
+  const q = query.trim().toLowerCase();
+  const inQuery = !q || item.n.toLowerCase().includes(q) || item.inci.toLowerCase().includes(q) || item.func.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+  const inCat = !activeCat || item.cat===activeCat;
+  return inQuery && inCat;
+}
+
+function comedoLabel(n){
+  return n===0?'0':n;
+}
+
+function render(){
+  updateChipStyles();
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const count = document.getElementById('count');
+  grid.innerHTML='';
+  const filtered = DATA.filter(matches);
+  count.innerHTML = `Mostrando <b>${filtered.length}</b> de ${DATA.length} ingredientes`;
+  empty.style.display = filtered.length ? 'none' : 'block';
+  filtered.forEach(item=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.innerHTML = `
+      <div class="badge-row" title="Índice comedogénico">${comedoLabel(item.comedo)}</div>
+      <div class="tag">${item.cat}</div>
+      <h3>${item.n}</h3>
+      <p class="inci">${item.inci}</p>
+      <p class="funcion">${item.func}</p>
+    `;
+    card.onclick=()=>openSheet(item);
+    grid.appendChild(card);
+  });
+}
+
+function openSheet(item){
+  const overlay = document.getElementById('overlay');
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <button class="close" onclick="closeSheet()" aria-label="Cerrar">✕</button>
+    <div class="eyebrow">${item.cat} · ${item.origen}</div>
+    <h2>${item.n}</h2>
+    <p class="inci">INCI: ${item.inci}</p>
+    <div class="stat-row">
+      <div class="stat"><div class="label">Concentración típica</div><div class="val">${item.conc}</div></div>
+      <div class="stat"><div class="label">Índice comedogénico</div><div class="val">${item.comedo} / 5</div></div>
+    </div>
+    <div class="section">
+      <h4>Función</h4>
+      <p>${item.func}</p>
+    </div>
+    <div class="section">
+      <h4>Beneficios clave</h4>
+      <ul>${item.benef.map(b=>`<li>${b}</li>`).join('')}</ul>
+    </div>
+    <div class="section">
+      <h4>Tipos de piel indicados</h4>
+      <div class="pill-set">${item.piel.map(p=>`<span class="pill">${p}</span>`).join('')}</div>
+    </div>
+    <div class="section">
+      <h4>Precauciones</h4>
+      <div class="precaucion">${item.precau}</div>
+    </div>
+  `;
+  overlay.classList.add('open');
+}
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('open');
+}
+document.getElementById('overlay').addEventListener('click', e=>{
+  if(e.target.id==='overlay') closeSheet();
+});
+document.getElementById('search').addEventListener('input', e=>{
+  query = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
